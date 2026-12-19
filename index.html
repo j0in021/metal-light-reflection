@@ -1,0 +1,33 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>金属が光を反射するしくみ</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#17233b;background:#edf2f9;color-scheme:light}*{box-sizing:border-box}body{margin:0}main{max-width:880px;margin:auto;padding:clamp(20px,5vw,55px)}header{margin-bottom:22px}.kicker{font-weight:700;letter-spacing:.1em;color:#415777}h1{font-size:clamp(26px,5vw,46px);line-height:1.22;margin:.35em 0}.card{background:#fff;border:1px solid #dae2ed;border-radius:17px;padding:clamp(13px,3vw,25px);margin:16px 0}h2{font-size:1.25rem;margin:.1em 0 .5em}p{line-height:1.7;margin:.5em 0}svg{display:block;width:100%;height:auto}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #92a2ba;background:#fff;color:#17233b;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #2558b7;outline-offset:3px}.primary{background:#174792;color:white;border-color:#174792}.controls label{display:flex;gap:.5rem;align-items:center}.note{color:#48607d;font-size:.92rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mini{background:#f5f8fc;border-radius:12px;padding:12px}@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style><main><header><div class="kicker">光学材料 / 動く模式図</div><h1>金属はなぜピカッと光る？</h1><p>強い反射を生むのは自由電子。反射光がそろって光沢に見えるのは、表面が滑らかだから。</p></header>
+<section class="card"><h2>1．電子はその場で上下に揺れる</h2>
+<svg viewBox="0 0 640 344" role="img" aria-label="入射光は右へ、反射光は左へ進む。金属中の電子は上下に振動する。">
+<rect x="16" y="40" width="610" height="275" rx="12" fill="#eff6ff"/><path d="M360 40H614Q626 40 626 52V303Q626 315 614 315H360Z" fill="#e2e8f0"/><line x1="360" x2="360" y1="40" y2="315" stroke="#475569" stroke-width="2"/>
+<g fill="#17233b" text-anchor="middle" font-size="22" font-weight="700"><text x="185" y="29">真空</text><text x="486" y="29">金属</text></g>
+<text x="36" y="81" fill="#2159b5" font-size="25">入射光 →</text><text x="36" y="202" fill="#722aa0" font-size="25">← 反射光</text>
+<g fill="none" stroke-width="4"><path id="incident" stroke="#2159b5"/><path id="reflected" stroke="#722aa0"/><path id="field" stroke="#475569"/></g>
+<text x="389" y="81" font-size="18" fill="#334155">内部の電場</text>
+<text x="390" y="194" font-size="20" fill="#334155">↕ 自由電子</text><g id="dots"></g>
+<text x="360" y="339" text-anchor="middle" font-size="19" fill="#334155">金属表面</text>
+</svg>
+<div class="controls"><button class="primary" id="toggle">再生</button><button id="reset">最初に戻す</button><label>速度 <input id="speed" type="range" min=".25" max="2" value="1" step=".25" aria-label="再生速度"></label></div>
+<p class="note">青と紫は見やすさのため上下に分けた。電子は金属から飛び出さず、光の進行方向と直交する向きに振動する。</p>
+<p>電子がつくる電磁場が外側で反射波になる。減衰を無視したドルーデモデルでは、光の周波数がプラズマ周波数より低いと、電場は表面に少し入り込むものの、金属の奥まで進む波にはならない。実際の金属では光の一部は吸収される。</p></section>
+<section class="card"><h2>2．同じ金属でも、表面によって違う</h2><div class="grid">
+<div class="mini"><strong>滑らか：光がそろう</strong><svg viewBox="0 0 230 96" aria-hidden="true"><path d="M14 69H216" stroke="#475569" stroke-width="3"/><g fill="none" stroke="#2455a6" stroke-width="3"><path d="M32 16L82 69L132 16M72 16L122 69L172 16M112 16L162 69L212 16"/></g></svg><p>鏡面反射で、決まった方向から強く輝いて見える。</p></div>
+<div class="mini"><strong>粗い：光が散る</strong><svg viewBox="0 0 230 96" aria-hidden="true"><path d="M14 77L52 63L87 76L121 58L151 75L184 63L216 76" fill="none" stroke="#475569" stroke-width="3"/><g fill="none" stroke="#7430a2" stroke-width="3"><path d="M26 18L73 71L30 46M73 18L112 63L132 10M123 18L170 68L218 42"/></g></svg><p>光がいろいろな方向に散り、光沢は弱く見える。</p></div>
+</div></section><p class="note">波形・距離・振幅は理解のための模式表現で、定量的なシミュレーションではない。</p>
+<script>
+(() => {
+const e=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg', dots=[];
+for(let c=0;c<4;c++) for(let r=0;r<3;r++){const x=396+53*c,y=221+29*r,g=document.createElementNS(ns,'g'),ci=document.createElementNS(ns,'circle'),ln=document.createElementNS(ns,'path');ci.setAttribute('cx',x);ci.setAttribute('cy',y);ci.setAttribute('r',10);ci.setAttribute('fill','#334155');ln.setAttribute('d','M'+(x-4)+' '+y+'h8');ln.setAttribute('stroke','white');ln.setAttribute('stroke-width','2');g.append(ci,ln);e('dots').append(g);dots.push(g);}
+let t=.9, active=false,last=0,frameId=0;const boundary=360;
+function line(from,to,f){let d='';for(let x=from;x<=to;x+=2)d+=(x===from?'M':'L')+x+' '+f(x).toFixed(2)+' ';return d;}
+function draw(){e('incident').setAttribute('d',line(30,360,x=>128+22*Math.sin(.074*(x-boundary)-t)));e('reflected').setAttribute('d',line(30,360,x=>250-22*Math.sin(.074*(x-boundary)+t)));e('field').setAttribute('d',line(360,610,x=>128-17*Math.cos(t)*Math.exp(-(x-boundary)/45)));dots.forEach((g,i)=>g.setAttribute('transform','translate(0 '+(10*Math.sin(t)*Math.exp(-Math.floor(i/3)*.78))+')'));}
+function frame(now){if(!active)return;if(last)t+=Math.min(now-last,40)*.004*Number(e('speed').value);last=now;draw();frameId=requestAnimationFrame(frame);}
+function stop(){active=false;cancelAnimationFrame(frameId);e('toggle').textContent='再生';}
+e('toggle').onclick=()=>{if(active){stop();return;}active=true;last=0;e('toggle').textContent='一時停止';frameId=requestAnimationFrame(frame);};e('reset').onclick=()=>{stop();t=.9;draw();};draw();
+})();
+</script></main></html>
